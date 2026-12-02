@@ -13,3 +13,6 @@ android/app/release/
 android/capacitor-cordova-android-plugins/
 *.keystore
 android/key.properties
+
+# Private financial documents: this repository is public
+finance/*Statements*/

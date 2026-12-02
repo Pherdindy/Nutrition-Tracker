@@ -16,10 +16,19 @@ damaged and repaired (first bullet below).
   it**. The fix (a device uploads only its own unsent work) is on `main`, pushed
   2026-11-27, and the laptop's first real load with it wrote nothing. The home PC
   still has the old code and has not opened the app since: until it has pulled,
-  opening the app there uploads whatever differs in its saved copy. After pulling,
+  opening the app there uploads whatever differs in its saved copy, which would now
+  also undo the audit corrections of 2026-11-30 (deleted rows come back). After pulling,
   open the app and check the API log for that load (reads only expected). Also
   pending: the user deletes the backup copy project **"Backup-nutrition"
   (`cfrhplydrveuexocvmnw`)**, never the live one (`wcbpvvyhswaricoadqbb`).
+- **Finance audit against the card statements:** audited 2026-11-27; corrections
+  applied to `transactions` in two batches on 2026-11-30 (13 rows deleted, 52 added,
+  5 corrected; now 658 rows; finance item 8). **Next: the undecided cases, with the
+  user, one group at a time; the list with the facts is `OPEN DECISIONS.txt` in the
+  audit folder (private, not in git: on another machine it has to be copied over by
+  the user).** A device still on the old finance build would undo part of this: pull
+  first. The statements folder under `finance/` is private and git-ignored: never
+  commit it.
 - **Every machine and device, before use:** pull, `npm install`, `npx cap sync android`,
   reload open tabs, reinstall on the phone/emulator. Older builds drop typed numbers and
   ignore workouts; an older finance app rewrites, on the server, the transactions of a
@@ -398,7 +407,8 @@ Known limitation: stale-cache second device re-sends
 
 The user's **separate personal finance app** (`finance/` in this repo) keeps its
 transactions in this Supabase project (staying until nutrition launch revenue): 619
-rows on 2026-11-27. The table is **owner-scoped**: `owner_only` policy
+rows on 2026-11-27, 658 on 2026-11-30 after the audit corrections (item 8 below). The
+table is **owner-scoped**: `owner_only` policy
 (`auth.uid() = 092efd1b…`), grants to `authenticated` only, nothing for `anon`. The
 finance app signs in as the owner (built and recovered 2026-07-29, item 3 below).
 
@@ -565,8 +575,88 @@ finance app signs in as the owner (built and recovered 2026-07-29, item 3 below)
    cap is the usual 1000 (not checked in the project's API settings) rows past it would
    not be shown. 627 rows now.
    Later: ids 413/421 and 414/422 are identical pairs created a day apart (2026-07-29
-   and 07-30); the same mechanism may have duplicated rows before, so a check for
-   duplicates is still worth doing.
+   and 07-30). The check for duplicates was done the same day: item 8.
+8. **Finance audit 2026-11-27 — the tracker against the user's credit card statements
+   (the audit itself was read-only; corrections were applied on 2026-11-30, see
+   "Applied" below).** The user put scanned
+   statements in a folder under `finance/`. **That folder is now git-ignored
+   (`finance/*Statements*/`): private documents in a public repository. Never commit it
+   or anything derived from it; amounts and merchants are deliberately not written here.**
+   What was done: the ten statements dated Feb–Nov 2026 (two cards) were typed out from
+   the scans and checked against their own printed totals (every card of every statement
+   closes to the centavo, and each closing balance equals the next opening balance), then
+   compared with the 619 rows by script: same amount within a few days, one row for
+   several charges, rounded or mistyped amounts, refunds; the leftovers were then read
+   by hand, day by day.
+   Outcome, counts only: 549 charges since logging began (2026-02-13). 97 have no row,
+   69 of them in the latest statement (2026-10-14 to 11-11, where the tracker is nearly
+   empty). 9 double entries are confirmed by the card showing a single charge (413/421
+   among them); 6 more are probable (414/422 among them: not on these cards); 396/398 and
+   408/409 look like duplicates and are NOT (two charges; one charge split over two
+   categories). 1 refund is not logged. 23 rows hold a different amount than the card
+   (mostly bills rounded up).
+   The result files are outside the repository, in
+   `C:\Users\Home\Documents\Finance audit 2026-11-27\` on the machine that ran it.
+   **Applied 2026-11-30** on the user's go-ahead ("only do the ones you are sure of
+   first"): the second copy of each of the 9 confirmed double entries was deleted, and
+   51 charges that no row could hold were added (ids 652–702). Their categories are
+   defaults the user has not confirmed: 39 in Travel, 7 ride-hailing rows and one café
+   row guessed as "Dining Out", the other four as the user categorised that merchant
+   before. 619 → 661 rows. Each added row has the statement, the
+   posting date and the merchant in `notes`, so the next audit can read the link
+   instead of guessing. It was one statement that does nothing unless the table still
+   had the fingerprint (md5 over all rows) of the copy taken on 2026-11-27, the nine
+   rows and their twins still held the expected values, and the list of new rows
+   hashed to the value worked out locally. Afterwards the live table's fingerprint
+   equals that of the local copy with the same changes applied, and the audit re-run
+   shows no row and no charge used twice. The table as it was (619 rows) is saved in
+   the audit folder in Documents, next to a list of every row deleted or added.
+   ⚠️ A device still on the old finance build (before `a65d2bf`) would re-insert the 9
+   deleted rows and rewrite the Travel rows to "Uncategorized" (item 6): pull before
+   opening the app there, and reload any Finance tab opened before 2026-11-30.
+   **Batch 2, 2026-11-30, the user's answers to the first six undecided cases** (one
+   checked against the subscription's own billing page, which the user showed): 2 dates
+   and 2 amounts corrected, 1 row moved out of "Rent", 4 second copies deleted, 1 charge
+   added (id 703). 661 → 658 rows. Same guarded statement (fingerprint, old values,
+   hash of the change list); live and local fingerprints equal afterwards
+   (`5e8ad5cd…`); no row or charge used twice.
+   Found on the way: the finance Add dialog has no empty category option, so it opens
+   on the first category of the list, "Rent", and an entry saved without choosing lands
+   there (`populateCategories` in `finance/app.js`). Nothing in "Rent" is rent. Not
+   changed yet; offered to the user.
+   **2026-12-02, answers that leave the table as it is:** a row lower than the card was
+   the user's share (a companion paid the rest); a row higher than the card had a cash
+   tip on top; the 12 rows rounded up above the card stay. No write that day.
+   **How the user logs (for any later audit):** when someone else pays part of a bill
+   they sometimes log only their own share, with no income row for the other part, and
+   sometimes the whole bill plus the repayment as income; amounts are often rounded up to
+   include a tip, and that is intended; refunds are income rows (category Other).
+   **Pending (with the user, every write needs their yes; the facts for each are in
+   `OPEN DECISIONS.txt`):** one income entered three times by the look of it (the user
+   thinks so too; suggested keep the first, delete two; waiting for their yes); 6
+   category moves (4 rows in "Rent", 1 in "Salary", 1 coffee row) and the dialog fix;
+   5 amounts that may be set to the card; 2 "same purchase?" questions; 1 refund
+   without a row; then 44 charges still without a row (17 in the latest statement, 27
+   earlier) where a nearby rounded or combined row may hold them, and 9 pairs the cards
+   cannot settle. Ask one decision at a time, and where either row of a pair could go,
+   ask which to keep. The Dec 2025 and Jan 2026 statements were not read (before the
+   tracker begins).
+   **Working files (needed to re-run the audit after each batch):** in the same
+   Documents folder under `work\`: the typed statements, the table copy, and the
+   scripts (`verify.py`, `match.py` with the decisions made by hand, `save_results.py`;
+   how to run them is in `work\README.txt`). **Recipe for a batch:** write the changes
+   as `work\out\batchN.json`; `build_batch.py` checks them against the local copy and
+   writes the guarded SQL; copy the table to a backup `.psv`; run the SQL (MCP
+   `execute_sql`; it reports `go`, and changes nothing unless every guard holds);
+   `apply_batch.py` applies the same changes to the local copy and prints its
+   fingerprint, which must equal the live one; then `match.py` and `save_results.py`.
+   For a repeat: the PDFs have no text layer and the machine has no OCR or `pdftoppm`,
+   so pages are read as images. On these statements "Purchases and Advances" is every
+   positive line including "Payment Reapplied - Debit", and "Payments / Credits" is the
+   payments plus refunds. A tracker row that is not on the cards (cash, e-wallet) cannot
+   be judged; the user often logs one rounded row for several charges; refunds are
+   logged as income rows; 92 rows were back-entered on 2026-11-20, which is where several
+   of the double entries come from (same charge, different date or description).
 
 Known minor (accepted): offline onboarding has no retry; `AuthView.route()`
 is exported but unused (documentation value only). The dev machine still has
