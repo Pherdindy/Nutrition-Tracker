@@ -6,9 +6,9 @@ that wrote it: anything the other machine needs goes in this file.
 
 ## Open items (checked 2026-11-27)
 
-Everything is pushed (`main` = `origin/main`) and 666 tests pass. Production was checked
-read-only the same day (see "Supabase production state"); the finance tables were then
-damaged and repaired (first bullet below).
+Everything is pushed (`main` = `origin/main`); 670 tests pass (2026-12-02). Production was
+checked read-only on 2026-11-27 (see "Supabase production state"); the finance tables were
+then damaged and repaired (first bullet below), and corrected by the audit (second bullet).
 
 - **⚠️ Finance app: on the home PC, `git pull` BEFORE opening it.** On 2026-11-27 the
   laptop's old saved copy was uploaded over the server (finance item 7 below). The
@@ -22,8 +22,8 @@ damaged and repaired (first bullet below).
   pending: the user deletes the backup copy project **"Backup-nutrition"
   (`cfrhplydrveuexocvmnw`)**, never the live one (`wcbpvvyhswaricoadqbb`).
 - **Finance audit against the card statements:** audited 2026-11-27; corrections
-  applied to `transactions` in two batches on 2026-11-30 (13 rows deleted, 52 added,
-  5 corrected; now 658 rows; finance item 8). **Next: the undecided cases, with the
+  applied to `transactions` in three batches, 2026-11-30 and 12-02 (13 rows deleted,
+  52 added, 12 corrected; now 658 rows; finance item 8). **Next: the undecided cases, with the
   user, one group at a time; the list with the facts is `OPEN DECISIONS.txt` in the
   audit folder (private, not in git: on another machine it has to be copied over by
   the user).** A device still on the old finance build would undo part of this: pull
@@ -622,8 +622,19 @@ finance app signs in as the owner (built and recovered 2026-07-29, item 3 below)
    (`5e8ad5cd…`); no row or charge used twice.
    Found on the way: the finance Add dialog has no empty category option, so it opens
    on the first category of the list, "Rent", and an entry saved without choosing lands
-   there (`populateCategories` in `finance/app.js`). Nothing in "Rent" is rent. Not
-   changed yet; offered to the user.
+   there (`populateCategories` in `finance/app.js`). Nothing in "Rent" is rent.
+   **Fixed 2026-12-02 on the user's yes:** the dialog opens on a disabled "Choose a
+   category" option, switching expense/income asks again, and Save refuses without a
+   category (also catches an edited row whose category is no longer in the list, which
+   used to save an empty category). 4 tests in `tests/finance-app.test.js` (3 failed
+   before the fix); the harness can now expect an `alert` and fire `change`. The same
+   markup checked in headless Chrome: empty value, "Choose a category" shown, an edited
+   row keeps its category, the placeholder cannot be picked.
+   **Batch 3, 2026-12-02, the user's answers:** 7 amounts set to the card's (5 looked
+   mistyped or lower than the card; 2 were the same purchase under another name or two
+   days apart; that row's date was left as the user had it). Same guarded statement;
+   live and local fingerprints equal afterwards (`0430844c…`); no row or charge used
+   twice; still 658 rows.
    **2026-12-02, answers that leave the table as it is:** a row lower than the card was
    the user's share (a companion paid the rest); a row higher than the card had a cash
    tip on top; the 12 rows rounded up above the card stay. No write that day.
@@ -634,13 +645,14 @@ finance app signs in as the owner (built and recovered 2026-07-29, item 3 below)
    **Pending (with the user, every write needs their yes; the facts for each are in
    `OPEN DECISIONS.txt`):** one income entered three times by the look of it (the user
    thinks so too; suggested keep the first, delete two; waiting for their yes); 6
-   category moves (4 rows in "Rent", 1 in "Salary", 1 coffee row) and the dialog fix;
-   5 amounts that may be set to the card; 2 "same purchase?" questions; 1 refund
-   without a row; then 44 charges still without a row (17 in the latest statement, 27
-   earlier) where a nearby rounded or combined row may hold them, and 9 pairs the cards
-   cannot settle. Ask one decision at a time, and where either row of a pair could go,
-   ask which to keep. The Dec 2025 and Jan 2026 statements were not read (before the
-   tracker begins).
+   category moves (4 rows in "Rent", 1 in "Salary", 1 coffee row); 1 refund without a
+   row; 44 charges still without a row (17 in the latest statement, 27 earlier; some
+   may sit inside a rounded "Date"/"Food" row of the same day, possibly as the user's
+   share); 9 pairs the cards cannot settle; 2 rows matched only because round amounts
+   add up. The user does not know the row ids (the app does not show them): describe a
+   row by date, description and amount. Ask one decision at a time, and where either row
+   of a pair could go, ask which to keep. The Dec 2025 and Jan 2026 statements were not
+   read (before the tracker begins).
    **Working files (needed to re-run the audit after each batch):** in the same
    Documents folder under `work\`: the typed statements, the table copy, and the
    scripts (`verify.py`, `match.py` with the decisions made by hand, `save_results.py`;
