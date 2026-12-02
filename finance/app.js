@@ -1277,7 +1277,10 @@ function populateCategories() {
   const type = txnTypeSelect.value;
   const cats = loadCategories();
   const names = Object.keys(cats[type] || {});
-  txnCategorySelect.innerHTML = names.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+  // Nothing is chosen until the user picks a category: with the first one preselected,
+  // an entry saved without looking was filed under it (Rent, or Salary for income).
+  txnCategorySelect.innerHTML = '<option value="" disabled selected>Choose a category</option>'
+    + names.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
   populateSubcategories();
 }
 
@@ -1324,6 +1327,7 @@ document.getElementById('txn-save').addEventListener('click', () => {
   const subcategory = txnSubcategorySelect.value || null;
   const description = txnDescInput.value.trim(), amount = parseFloat(txnAmountInput.value), notes = txnNotesInput.value.trim();
   if (!date || !description || isNaN(amount) || amount <= 0) { alert('Please fill in date, description, and a valid amount.'); return; }
+  if (!category) { alert('Please choose a category.'); return; }
   if (editingId !== null) updateTransaction({ id: editingId, date, type, category, subcategory, description, amount, notes });
   else saveTransaction({ id: Date.now(), date, type, category, subcategory, description, amount, notes });
   closeModal(); render();

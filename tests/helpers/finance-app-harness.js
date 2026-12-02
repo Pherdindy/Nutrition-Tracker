@@ -206,7 +206,8 @@ const MODALS = ["txn-modal", "delete-modal", "manage-cats-modal", "cat-modal", "
 // Pass the same `server` and `storage` again to model a reload.
 // now: the app's clock stands still at this instant (an ISO string); the time
 // zone is process.env.TZ.
-async function bootFinanceApp({ server = createFakeServer(), storage = createStorage(), now = null } = {}) {
+// expectAlerts: alert() records its message in `alerts` instead of failing the test.
+async function bootFinanceApp({ server = createFakeServer(), storage = createStorage(), now = null, expectAlerts = false } = {}) {
   const byId = new Map();
   const el = (id) => {
     if (!byId.has(id)) byId.set(id, new FakeElement());
@@ -219,6 +220,7 @@ async function bootFinanceApp({ server = createFakeServer(), storage = createSto
 
   const documentEl = new FakeElement();
   const errors = []; // what the app sent to console.error (failed background writes)
+  const alerts = []; // what the app showed with alert(), when the test expects that
   const sandbox = {
     document: {
       getElementById: el,
@@ -231,7 +233,10 @@ async function bootFinanceApp({ server = createFakeServer(), storage = createSto
     console: { log() {}, warn() {}, error: (...args) => { errors.push(args.map(String).join(" ")); } },
     setTimeout,
     clearTimeout,
-    alert: (message) => { throw new Error(`unexpected alert: ${message}`); },
+    alert: (message) => {
+      if (!expectAlerts) throw new Error(`unexpected alert: ${message}`);
+      alerts.push(String(message));
+    },
     confirm: () => true,
     supabase: { createClient: () => server.client },
   };
@@ -269,7 +274,10 @@ async function bootFinanceApp({ server = createFakeServer(), storage = createSto
     el,
     settle,
     errors,
+    alerts,
     click: (id) => fire(id, "click"),
+    // What the browser does after the user picks another option in a <select>.
+    change: (id) => fire(id, "change"),
     // What the browser does when an inline onclick="…" button is pressed.
     press: (inlineHandler) => run(inlineHandler),
     isOpen: (id) => !el(id).classList.contains("hidden"),

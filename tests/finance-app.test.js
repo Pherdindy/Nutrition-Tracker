@@ -642,6 +642,51 @@ test("categories: two changes in a row reach the server in the order they were m
     ["Groceries", "Dining Out", "Transport", "Travel", "Pets", "Fish"]);
 });
 
+// ---- Category in the transaction dialog ---------------------------------------
+// The dialog used to open on the first category of the list, so an entry saved
+// without picking one was filed there (Rent for expenses, Salary for income).
+
+test("add dialog: opens with no category chosen", async () => {
+  const app = await bootFinanceApp({ server: startingServer() });
+  app.click("add-txn-btn");
+  assert.equal(app.el("txn-category").value, "");
+});
+
+test("add dialog: switching between expense and income asks for the category again", async () => {
+  const app = await bootFinanceApp({ server: startingServer() });
+  app.click("add-txn-btn");
+  app.el("txn-category").value = "Groceries";
+  app.el("txn-type").value = "income";
+  app.change("txn-type");
+  assert.equal(app.el("txn-category").value, "");
+});
+
+test("add dialog: saving without a category is refused and nothing is written", async () => {
+  const server = startingServer();
+  const app = await bootFinanceApp({ server, expectAlerts: true });
+  app.click("add-txn-btn");
+  app.el("txn-date").value = "2026-01-20";
+  app.el("txn-description").value = "Coffee";
+  app.el("txn-amount").value = "120";
+  app.click("txn-save");
+  await app.settle();
+
+  assert.deepEqual(app.alerts, ["Please choose a category."]);
+  assert.equal(app.isOpen("txn-modal"), true, "the dialog stays open, so what was typed is not lost");
+  assert.deepEqual(coffee(app.transactions()), []);
+  assert.deepEqual(coffee(server.rows()), []);
+});
+
+// Guard: the edit dialog still shows the row's own category (passes before and after the change).
+test("edit dialog: opens on the transaction's own category", async () => {
+  const server = startingServer();
+  const app = await bootFinanceApp({ server });
+  app.addTransaction({ description: "Coffee", amount: 120, category: "Transport" });
+  await app.settle();
+  app.press(app.rowButton("Coffee", "openEditModal"));
+  assert.equal(app.el("txn-category").value, "Transport");
+});
+
 // ---- Dates --------------------------------------------------------------------
 
 // "Today" is the calendar date where the user is, not the UTC date.
