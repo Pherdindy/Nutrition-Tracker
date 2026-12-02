@@ -22,8 +22,9 @@ then damaged and repaired (first bullet below), and corrected by the audit (seco
   pending: the user deletes the backup copy project **"Backup-nutrition"
   (`cfrhplydrveuexocvmnw`)**, never the live one (`wcbpvvyhswaricoadqbb`).
 - **Finance audit against the card statements:** audited 2026-11-27; corrections
-  applied to `transactions` in three batches, 2026-11-30 and 12-02 (13 rows deleted,
-  52 added, 12 corrected; now 658 rows; finance item 8). **Next: the undecided cases, with the
+  applied to `transactions` in four batches, 2026-11-30 and 12-02 (13 rows deleted,
+  52 added, 18 corrected; now 658 rows; finance item 8). Paused by the user on
+  2026-12-02 with the 44 unlogged charges on hold. **Next: the undecided cases, with the
   user, one group at a time; the list with the facts is `OPEN DECISIONS.txt` in the
   audit folder (private, not in git: on another machine it has to be copied over by
   the user).** A device still on the old finance build would undo part of this: pull
@@ -635,6 +636,9 @@ finance app signs in as the owner (built and recovered 2026-07-29, item 3 below)
    days apart; that row's date was left as the user had it). Same guarded statement;
    live and local fingerprints equal afterwards (`0430844c…`); no row or charge used
    twice; still 658 rows.
+   **Batch 4, 2026-12-02, the user's answers:** 6 rows moved to the right category (4
+   out of "Rent", 1 income out of "Salary", 1 coffee row); nothing is left in "Rent".
+   Live and local fingerprints equal afterwards (`5b5836fe…`); the total is unchanged.
    **2026-12-02, answers that leave the table as it is:** a row lower than the card was
    the user's share (a companion paid the rest); a row higher than the card had a cash
    tip on top; the 12 rows rounded up above the card stay. No write that day.
@@ -644,12 +648,12 @@ finance app signs in as the owner (built and recovered 2026-07-29, item 3 below)
    include a tip, and that is intended; refunds are income rows (category Other).
    **Pending (with the user, every write needs their yes; the facts for each are in
    `OPEN DECISIONS.txt`):** one income entered three times by the look of it (the user
-   thinks so too; suggested keep the first, delete two; waiting for their yes); 6
-   category moves (4 rows in "Rent", 1 in "Salary", 1 coffee row); 1 refund without a
-   row; 44 charges still without a row (17 in the latest statement, 27 earlier; some
-   may sit inside a rounded "Date"/"Food" row of the same day, possibly as the user's
-   share); 9 pairs the cards cannot settle; 2 rows matched only because round amounts
-   add up. The user does not know the row ids (the app does not show them): describe a
+   thinks so too; suggested keep the first, delete two; waiting for their yes); 1
+   refund without a row; the categories of the batch-1 ride-hailing rows (defaults);
+   44 charges still without a row, **on hold by the user's choice** ("it looks messy";
+   17 in the latest statement, 27 earlier; some may sit inside a rounded "Date"/"Food"
+   row of the same day, possibly as the user's share; grouped in `OPEN DECISIONS.txt`);
+   9 pairs the cards cannot settle; 2 rows matched only because round amounts add up. The user does not know the row ids (the app does not show them): describe a
    row by date, description and amount. Ask one decision at a time, and where either row
    of a pair could go, ask which to keep. The Dec 2025 and Jan 2026 statements were not
    read (before the tracker begins).
